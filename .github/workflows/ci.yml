@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    name: Linux (clippy, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: System libraries
+        run: sudo apt-get update && sudo apt-get install -y libwayland-dev libxkbcommon-dev
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Tests
+        # The tests that start the app write settings and trash files: keep them in the runner's temp.
+        run: |
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/config" XDG_DATA_HOME="$RUNNER_TEMP/data" TMPDIR="$RUNNER_TEMP"
+          cargo test --locked
+          cargo test --release --locked -- --ignored add_property_headless new_features_headless
+
+  # The oldest Rust that Cargo.toml's rust-version promises.
+  msrv:
+    name: Minimum Rust (1.95)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@1.95
+      - uses: Swatinem/rust-cache@v2
+      - name: System libraries
+        run: sudo apt-get update && sudo apt-get install -y libwayland-dev libxkbcommon-dev
+      - name: Build
+        run: cargo build --locked --all-targets
+
+  # The BSDs share Linux's code paths (`all(unix, not(target_os = "macos"))`), but code gated on
+  # `target_os = "linux"` alone can leave them out. GitHub has no BSD runners: a type check for
+  # the target catches that.
+  freebsd:
+    name: FreeBSD (check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-freebsd
+      - uses: Swatinem/rust-cache@v2
+      - name: Check
+        run: cargo check --locked --target x86_64-unknown-freebsd
+
+  # Windows and macOS build, but the app hasn't been run there yet: their results are reported
+  # without failing the workflow.
+  other:
+    name: ${{ matrix.os }} (experimental)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --locked
+      - name: Tests
+        shell: bash
+        run: |
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/config" XDG_DATA_HOME="$RUNNER_TEMP/data"
+          cargo test --locked

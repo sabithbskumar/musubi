@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Musubi
+Comment=Markdown notes, linked together
+Exec=musubi
+Icon=musubi
+Terminal=false
+Categories=Office;TextEditor;
+StartupWMClass=musubi

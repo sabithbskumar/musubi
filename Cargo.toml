@@ -1,0 +1,47 @@
+[package]
+name = "musubi"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "A fast, native markdown notes app: wikilinks, backlinks, graph view, vim keys and PDF export, with your notes as plain files"
+readme = "README.md"
+keywords = ["notes", "markdown", "egui", "wiki", "knowledge-base"]
+categories = ["text-editors", "gui"]
+rust-version = "1.95"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "7"
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "wayland", "x11", "persistence"] }
+egui = "0.38"
+egui-phosphor = { version = "0.15", features = ["regular", "fill"] }
+notify = "9"
+regex = { version = "1", default-features = false, features = ["std", "perf", "unicode"] }
+pulldown-cmark = { version = "0.13", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+walkdir = "3"
+dunce = "1"
+ttf-parser = "0.25"
+miniz_oxide = "0.9"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
+rfd = "0.18"
+# The same winit eframe uses: the app makes the event loop itself (see `main`).
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+pollster = "1"
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+wayland-client = "0.31"
+wayland-backend = { version = "0.3", features = ["client_system"] }
+raw-window-handle = "0.6"
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101", features = ["Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2

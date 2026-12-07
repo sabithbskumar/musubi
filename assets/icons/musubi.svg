@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 32 136 136" width="512" height="512" role="img" aria-labelledby="t">
+  <title id="t">Musubi</title>
+  <path d="M40 40 H160 V100 L100 160 H40 Z" fill="#F48C6E"/>
+  <path d="M160 100 L100 160 L108 108 Z" fill="#FFF6EC" stroke="#FFF6EC" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M160 100 L100 160 L108 108 Z" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linejoin="round" opacity=".25"/>
+  <rect x="117" y="122" width="30" height="18" fill="#2B2B2B" transform="rotate(-45 132 131)"/>
+  <path d="M62 70 H138 M62 92 H120 M62 114 H96" stroke="#B85638" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+</svg>
